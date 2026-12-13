@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация</title>
+  <style>
+
+
+
+   .text{
+    font-size: 40px;
+   }
+
+   .text2{
+    font-size: 30px;
+    color: rgb(255, 183, 0);
+   }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image: url(jj.jpg);
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+
+    form {
+      background: #fff;
+      width: 100%;
+      max-width: 900px;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    h2 { margin-top: 0; text-align: center; }
+    label { display: block; font-weight: bold; margin-top: 14px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 16px;
+      border: 2px solid #ccc;
+      border-radius: 16px;
+      outline: none;
+    }
+
+    /* Поле заполнено верно */
+    input:valid:not(:placeholder-shown) { border-color: #00a05a; }
+
+    /* Ошибка — только после того, как пользователь ввёл данные */
+    input:user-invalid { border-color: #e6261f; }
+
+    .error { color: #e6261f; font-size: 13px; min-height: 16px; margin-top: 4px; }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      font-size: 16px;
+      background: #000000;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+ 
+    button:hover{
+        background: #bdbdbd;
+        transition: background-color 0.3s ease;
+    }
+
+    #result { text-align: center; margin-top: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- novalidate: отключаем стандартные подсказки браузера, ошибки показываем сами -->
+  <form id="regForm" novalidate>
+    <h2>Регистрация</h2>
+
+    <div class="text">
+     <h2>AUTO</h2>
+    </div>
+    <div class="text2">
+      <h2>PREMIUM</h2>
+    </div>
+
+    <label for="name">ФИО</label>
+    <input type="text" id="name" name="name" placeholder="Иванов Иван"
+           required minlength="5">
+    <div class="error"></div>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="name@mail.kz" required>
+    <div class="error"></div>
+
+    <label for="phone">Телефон</label>
+    <input type="tel" id="phone" name="phone" placeholder="+7 701 234 56 78"
+           required pattern="\+7\s?7\d{2}\s?\d{3}\s?\d{2}\s?\d{2}">
+    <div class="error"></div>
+
+    <label for="pass">Пароль</label>
+    <input type="password" id="pass" name="pass" placeholder="Минимум 8 символов"
+           required minlength="8" pattern="(?=.*\d)(?=.*[A-ZА-Я]).{8,}">
+    <div class="error"></div>
+
+    <label for="pass2">Повторите пароль</label>
+    <input type="password" id="pass2" name="pass2" placeholder="Ещё раз пароль" required>
+    <div class="error"></div>
+
+    <button type="submit">Зарегистрироваться</button>
+    <div id="result"></div>
+  </form>
+
+  <script>
+    const form  = document.querySelector('#regForm');
+    const pass  = form.pass;
+    const pass2 = form.pass2;
+
+    // Свои сообщения об ошибках для каждого поля
+    function getErrorMessage(input) {
+      const v = input.validity;
+
+      if (v.valueMissing)    return 'Заполните это поле';
+      if (v.typeMismatch)    return 'Введите email в формате name@mail.kz';
+      if (v.tooShort)        return 'Минимум ' + input.minLength + ' символов';
+      if (v.patternMismatch) {
+        if (input.name === 'phone') return 'Формат: +7 7XX XXX XX XX';
+        if (input.name === 'pass')  return 'Нужна хотя бы одна цифра и заглавная буква';
+      }
+      if (v.customError)     return input.validationMessage;
+      return '';
+    }
+
+    // Проверка одного поля и вывод ошибки под ним
+    function checkField(input) {
+      const errorBox = input.nextElementSibling;
+      errorBox.textContent = getErrorMessage(input);
+    }
+
+    // Проверка совпадения паролей
+    function checkPasswords() {
+      if (pass2.value !== pass.value) {          // !== значит «не равно»
+        pass2.setCustomValidity('Пароли не совпадают');
+      } else {
+        pass2.setCustomValidity('');             // пустая строка — ошибки нет
+      }
+    }
+
+    // Проверяем поле, когда пользователь уходит из него
+    form.querySelectorAll('input').forEach(input => {
+      input.addEventListener('blur', () => checkField(input));
+      input.addEventListener('input', () => {
+        if (input === pass || input === pass2) checkPasswords();
+        // если ошибка уже показана — обновляем её сразу при вводе
+        if (input.nextElementSibling.textContent) checkField(input);
+      });
+    });
+
+    // Отправка формы
+    form.addEventListener('submit', event => {
+      event.preventDefault();                    // не перезагружать страницу
+      checkPasswords();
+
+      // Проверяем все поля
+      form.querySelectorAll('input').forEach(checkField);
+
+      const result = document.querySelector('#result');
+
+      if (form.checkValidity()) {
+        result.style.color = '#00a05a';
+        result.textContent = 'Регистрация прошла успешно!';
+        form.reset();
+      } else {
+        result.style.color = '#e6261f';
+        result.textContent = 'Исправьте ошибки в форме';
+        form.querySelector('input:invalid').focus();   // курсор на первую ошибку
+      }
+    });
+  </script>
+
+</body>
+</html>
